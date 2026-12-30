@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>My 2027 Dashboard</title>
+<meta name="claude:search" content="A personal 2027 life dashboard with habit check-ins, goal progress bars, simple charts and weekly and monthly reviews. Soft sage green and beige design.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3eee2;--card:#fdfbf5;--ink:#2f3a2c;--soft:#65705f;--sage:#8ba583;--deep:#4f6b49;--line:#e2dac6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}h1,h2,blockquote{font-family:Fraunces,serif;font-weight:500;margin:0 0 8px}h2{font-size:1.2rem}
+blockquote{font-size:1.25rem;background:var(--sage);color:#17200f;padding:22px;border-radius:28px 28px 8px 28px}blockquote small{display:block;font:14px Nunito,sans-serif;margin-top:8px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0}nav a{white-space:nowrap;padding:6px 14px;border-radius:20px;border:1px solid var(--line);color:var(--ink);text-decoration:none}nav a.on{background:var(--deep);color:var(--bg)}
+section{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
+input,textarea,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;max-width:100%}textarea{width:100%;min-height:72px}button{background:var(--deep);color:var(--bg)}
+label{display:block;margin:8px 0}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input{width:110px;flex:1}.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sage)}small{color:var(--soft)}svg{width:100%;height:70px}
+
+:root,:root[data-theme]{--bg:#fbe4e9;--card:#fff8f7;--ink:#4a1527;--soft:#8c5567;--sage:#d9728f;--deep:#8e1f45;--line:#f1c5d0;color-scheme:light}
+body{background:var(--bg) radial-gradient(#fff 2px,transparent 3px) 0 0/34px 34px}
+h1,h2,blockquote,.cover{font-family:'Playfair Display',serif}
+blockquote{background:var(--deep);color:#fff5f6}
+section{border:1px solid var(--line);border-radius:24px}h2::before{content:'🎀 '}
+.leo{font:700 84px/1.1 'Playfair Display',serif;text-align:center;color:transparent;background:radial-gradient(circle,#b5772f 3px,#2b1208 4px 7px,transparent 8px) 0 0/19px 17px,radial-gradient(circle,#2b1208 3px,transparent 4px) 9px 8px/19px 17px,#d9a35b;-webkit-background-clip:text;background-clip:text}
+.covers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.cover{height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px 20px 20px 8px;border-left:8px solid #0002;background:#f4a9bd;color:#4a1527;text-decoration:none}
+.cover:nth-child(3n+2){background:#e4d3f3}.cover:nth-child(3n){background:#8e1f45;color:#fff}.cover b{font-size:30px}
+#intro{position:fixed;inset:0;z-index:9;background:#f9d5dd;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+#intro h1{font-size:2.6rem;font-style:italic}#intro span{position:absolute;top:-40px;animation:fall 5s linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#intro span{display:none}}
+.pics{columns:2;gap:10px}.pics figure{margin:0 0 10px;background:#fff;padding:6px;break-inside:avoid}.pics img{width:100%}
+</style></head><body><div id="intro"><h1>Juliet’s</h1><div class="leo">2027</div><p>One step at a time 🎀</p><button onclick="this.parentNode.remove()">Open my year</button></div><main><h1>Juliet’s 2027</h1><p id="status"><small>Loading your dashboard…</small></p><nav id="nav"></nav><div id="view"></div></main>
+<script>
+const F={home:'Overview',spirit:'Spiritual',money:'Finances',career:'Career',health:'Health',growth:'Growth',brand:'Brand',life:'Lifestyle',reviews:'Reviews',vision:'Vision board'};
+const G={earn:['Total earnings (₦)',0,0,'money','Set your target below.'],save:['Savings balance (₦)',0,0,'money','Set your target below.'],weight:['Weight (kg)',0,0,'health','Set your start and target below.'],books:['Books completed',0,50,'growth','50 in 2027'],tiktok:['TikTok followers',0,0,'brand','Set your start and target below.']};
+const H={spirit:['Morning prayer','Night prayer','Bible reading'],health:['10,000 steps','Exercise (5 days a week)','Fruit or vegetables','Protein'],growth:['Read before bed','Screen time about 2 hours'],brand:['Post or create content'],life:['Skincare and self-care'],career:['Learn AI automation']};
+const D={};
+let S={},col=null;const msg=document.getElementById('status');
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('en-CA')};
+const week=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return d.toLocaleDateString('en-CA')};
+const month=()=>day().slice(0,7);
+async function save(k,v){S[k]=v;try{if(col)await col.doc(k.replace(/[^\w-]/g,'_')).set({k,v});else localStorage.setItem('d27',JSON.stringify(S));}catch(e){msg.textContent='That change did not save. Your phone storage for this page may be full.'}}
+function el(t,p,x){const e=document.createElement(t);if(x!=null)e.textContent=x;if(p)p.append(e);return e}
+function card(t){const s=el('section',view);el('h2',s,t);return s}
+function field(p,label,k,def='',area=true){const l=el('label',p,label),i=el(area?'textarea':'input',l);i.value=S[k]??def;i.onchange=()=>save(k,i.value)}
+function habits(s,list){list.forEach(h=>{const l=el('label',s),c=el('input',l),k='h-'+day()+'-'+h;c.type='checkbox';c.checked=!!S[k];c.onchange=()=>save(k,c.checked);l.append(' '+h);let n=0;for(let i=0;i<7;i++)n+=!!S['h-'+day(i)+'-'+h];el('small',l,'  '+n+' of last 7 days')})}
+function goal(key){const [name,start,target,,note]=G[key],s=card(name),log=S['g-'+key]||[],t=Number(S['t-'+key]??target),b=Number(S['b-'+key]??start);
+const now=key==='earn'?b+log.reduce((a,x)=>a+x.n,0):(log.length?log[log.length-1].n:b);
+const from=key==='earn'?0:b,pc=Math.max(0,Math.min(100,(now-from)/((t-from)||1)*100))||0;
+el('div',s,now.toLocaleString()+' now, target '+t.toLocaleString());el('i',el('div',s)).style.width=pc+'%';s.lastChild.className='bar';el('small',s,Math.round(pc)+'% of the way. '+note);
+if(log.length>1){const v=log.map(x=>x.n),lo=Math.min(...v),r=Math.max(...v)-lo||1,sv=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(sv.namespaceURI,'polyline');sv.setAttribute('viewBox','0 0 300 70');sv.setAttribute('preserveAspectRatio','none');p.setAttribute('points',v.map((n,i)=>i*300/(v.length-1)+','+(65-(n-lo)/r*60)).join(' '));p.setAttribute('style','fill:none;stroke:var(--deep);stroke-width:2');sv.append(p);s.append(sv)}
+const row=el('div',s);row.className='row';const n=el('input',row);n.type='number';n.placeholder=key==='earn'?'Amount earned':'New value';const src=el('input',row);src.placeholder=key==='earn'?'Source':'Note';
+el('button',row,'Record').onclick=()=>{if(n.value==='')return;save('g-'+key,[...log,{n:Number(n.value),d:day(),s:src.value}]);draw()};
+if(log.length){const x=log[log.length-1];el('small',s,'Last: '+x.n.toLocaleString()+' on '+x.d+' '+x.s+' ');el('button',s,'Undo last').onclick=()=>{save('g-'+key,log.slice(0,-1));draw()}}
+const d=el('details',s);el('summary',d,'Edit start and target');[['b-','Starting value',start],['t-','Target',target]].forEach(([a,l,v])=>{field(d,l,a+key,v,false);d.lastChild.lastChild.onchange=e=>{save(a+key,e.target.value);draw()}})}
+function draw(){const k=F[location.hash.slice(1)]?location.hash.slice(1):'home';view.textContent='';nav.textContent='';for(const x in F){const a=el('a',nav,F[x]);a.href='#'+x;if(x===k)a.className='on'}
+if(k==='home'){const q=el('blockquote',view,'“And we know that all things work together for good to them that love God, to them who are the called according to his purpose.”');el('small',q,'Romans 8:28 (KJV). One step at a time.');
+el('div',view,'2027').className='leo';const cv=el('div',view);cv.className='covers';Object.keys(F).slice(1).forEach((x,i)=>{const a=el('a',cv);a.className='cover';a.href='#'+x;el('b',a,['🙏','💰','💼','🏃‍♀️','📚','🎥','🌸','📝','✨'][i]);el('span',a,F[x])});habits(card('Today'),Object.values(H).flat());field(card('This month’s focus'),'Pick up to three','focus-'+month());field(card('This week’s top three'),'','week-'+week());Object.keys(G).forEach(goal);field(card('Milestones and unfinished actions'),'','mile','')}
+else if(k==='reviews'){const w=card('Weekly review');['What progress did I make?','What am I proud of?','What did I avoid or struggle with?','What did I learn about myself?','Three priorities for next week','Did I rest and enjoy?'].forEach((q,i)=>field(w,q,'wr-'+week()+'-'+i));const m=card('Monthly review');['What changed in each folder?','Which targets moved?','Which habits need adjusting?','What did I earn, spend and save?','What did I learn, create or finish?','Stop, start, continue'].forEach((q,i)=>field(m,q,'mr-'+month()+'-'+i))}
+else if(k==='vision'){const c=card('My vision board'),list=S.pics||[],add=el('input',c);add.type='file';add.accept='image/*';add.onchange=()=>{const im=new Image();im.onload=()=>{const z=Math.min(1,500/im.width),cn=el('canvas');cn.width=im.width*z;cn.height=im.height*z;cn.getContext('2d').drawImage(im,0,0,cn.width,cn.height);save('pics',[...list,cn.toDataURL('image/jpeg',.7)]);draw()};im.src=URL.createObjectURL(add.files[0])};const w=el('div',c);w.className='pics';list.forEach((u,i)=>{const f=el('figure',w);el('img',f).src=u;el('button',f,'Remove').onclick=()=>{save('pics',list.filter((_,j)=>j!==i));draw()}})}
+else{Object.keys(G).filter(g=>G[g][3]===k).forEach(goal);if(H[k])habits(card('Today’s habits'),H[k]);const p=card('Plan');field(p,'Quarter milestones','q-'+k);field(p,'This month','m-'+k+'-'+month());field(p,'This week','w-'+k+'-'+week());field(card('Explore or decide'),'',('x-'+k),D[k]);field(card('Log and notes'),{money:'Expenses, business costs and profit',career:'Skills, projects, applications, networking',growth:'Books, podcasts, ideas',brand:'Content ideas and pipeline, LinkedIn, views',spirit:'Reflections and answered prayers',health:'Energy and confidence',life:'Relationships, friends, experiences'}[k],'n-'+k)}}
+(async()=>{try{const db=window.claude&&await claude.use('db'),u=db&&await claude.use('user');if(u){const c=db.collection('data/users/'+await u.id()),snap=await c.get();snap.docs.forEach(d=>S[d.data().k]=d.data().v);col=c;msg.textContent='Saved privately to your account.'}else{S=JSON.parse(localStorage.getItem('d27'))||{};msg.textContent='Saving on this device only.'}}catch(e){msg.textContent='Could not load your saved data. Close and reopen the page.';return}
+draw();addEventListener('hashchange',draw)})();
+for(let i=0;i<18;i++){const p=el('span',document.getElementById('intro'),i%2?'🌸':'💗');p.style.left=i*5.6+'%';p.style.animationDelay=(i*7%18)/4+'s'}
+</script></body></html>
